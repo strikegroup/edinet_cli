@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1](https://github.com/strikegroup/edinet_cli/compare/v0.1.0...v0.1.1) - 2026-12-08
+
+### Fixed
+
+- CSVキャッシュの並列取得時の競合を修正
+
 ## [0.1.0](https://github.com/strikegroup/edinet_cli/compare/v0.0.7...v0.1.0) - 2026-09-30
 
 ### Added
