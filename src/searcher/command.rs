@@ -201,12 +201,14 @@ fn parse_date(date: &str) -> anyhow::Result<chrono::NaiveDate> {
         .with_context(|| format!("failed to parse date: {}", date))
 }
 
+/// Parses an optional date and returns it normalized to `YYYY-MM-DD`,
+/// so non-zero-padded input like `2026-1-5` matches stored date strings.
 fn parse_optional_date(date: Option<String>) -> anyhow::Result<Option<String>> {
     let Some(date) = date else {
         return Ok(None);
     };
-    parse_date(&date)?;
-    Ok(Some(date))
+    let parsed = parse_date(&date)?;
+    Ok(Some(parsed.format("%Y-%m-%d").to_string()))
 }
 
 fn non_empty(value: Option<String>) -> Option<String> {
@@ -268,6 +270,22 @@ mod tests {
         );
         let result = build_search_condition(search_args(None, Some("720")));
         assert!(result.is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn ゼロ埋めされていない日付を正規化する() -> anyhow::Result<()> {
+        let mut args = search_args(None, None);
+        args.submitted_date = Some("2026-1-5".to_owned());
+        let (condition, _) = build_search_condition(args)?;
+        assert_eq!(condition.submitted_date.as_deref(), Some("2026-01-05"));
+
+        let mut args = search_args(None, None);
+        args.submitted_from = Some("2026-1-5".to_owned());
+        args.submitted_to = Some("2026-12-31".to_owned());
+        let (condition, _) = build_search_condition(args)?;
+        assert_eq!(condition.submitted_from.as_deref(), Some("2026-01-05"));
+        assert_eq!(condition.submitted_to.as_deref(), Some("2026-12-31"));
         Ok(())
     }
 }
